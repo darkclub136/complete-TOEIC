@@ -17,7 +17,7 @@ const shuffle = items => {
 const load = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
 const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
 
-// What there is to learn is not part of the page: the user picks toeic-data.json once (pages/data.js) and it stays in this browser
+// What there is to learn is not part of the page: it is fetched once with an access code (pages/data.js) and stays in this browser
 const DATA_KEY = "toeic-data";
 const texts = (o, ...keys) => keys.every(k => typeof o[k] === "string" && o[k]);
 const filled = (list, test) => Array.isArray(list) && list.length > 0 && list.every(test);

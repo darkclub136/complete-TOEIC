@@ -1,5 +1,5 @@
 // Builds index.html: app.html with its styles and scripts inside, minified.
-// The data to learn (data/toeic-data.json) is NOT part of the page: the user loads that file in the browser.
+// The data to learn (data/toeic-data.json) is NOT part of the page: the page fetches it from a gist, with a code only the user knows.
 // Usage: node viewer/build.js [output]
 const { readFileSync, writeFileSync } = require("fs");
 const { execSync } = require("child_process");
