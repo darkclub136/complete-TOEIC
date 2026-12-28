@@ -1,0 +1,59 @@
+/* Pickers */
+.card .display, .card .display + .soft { display: block; }
+.stack > .card { min-width: 0; }
+.cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row + .bar { margin-top: 12px; }
+
+/* Question */
+main.enter:has(.dock) { animation-name: quiz-in; } /* a moving main would carry its fixed .dock along */
+@keyframes quiz-in { from { opacity: 0; } }
+.quiz .head { margin-bottom: 16px; }
+.quiz .bar { margin-bottom: 20px; }
+.known .bar i { background: var(--green); }
+.quiz h1 { font-size: 16px; }
+.quiz h2 { font-size: 30px; line-height: 1.2; overflow-wrap: anywhere; }
+.about { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+.quiz h2:focus, .quiz-end h2:focus { outline: 0; } /* focused only to be read out, it is no control */
+.answer { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 16px; border: 2px solid var(--line); border-radius: 16px; background: #fff;
+  font-size: 15px; font-weight: 600; line-height: 1.6; text-align: left; transition: background .2s, border-color .2s, transform .2s; }
+.answer > span:last-child { min-width: 0; padding-top: 4px; overflow-wrap: anywhere; }
+.answer:enabled:hover { border-color: rgb(37 99 235 / .4); background: rgb(37 99 235 / .03); }
+.answer:enabled:active { transform: scale(.99); }
+.answer:disabled { color: inherit; cursor: default; }
+.letter { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 12px; background: var(--fill); color: #475569; font-size: 14px; font-weight: 800; }
+.letter svg { width: 20px; height: 20px; }
+.answer.right { border-color: var(--green); background: rgb(22 163 74 / .06); }
+.answer.wrong { border-color: var(--red); background: rgb(220 38 38 / .06); }
+.answer.other { color: #475569; }
+.right .letter { background: var(--green); color: #fff; }
+.wrong .letter { background: var(--red); color: #fff; }
+#quiz-note { margin-top: 20px; scroll-margin-bottom: 200px; animation: pop-in .25s ease-out; }
+.streak { display: flex; align-items: center; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--fill); }
+.streak strong { margin-left: auto; font-size: 14px; }
+.good { color: var(--green-text); }
+.bad { color: var(--red); }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.dots .on { background: var(--green); }
+.quiz .skip { color: var(--soft); }
+.quiz .dock .primary { flex: 1.5; }
+.quiz .dock .back:has(+ .skip) { flex: none; padding: 0 15px; }
+
+/* Short screens: tighter, so that the four answers fit above the buttons */
+@media (max-height: 720px), (max-width: 480px) and (max-height: 800px) {
+  main:has(.quiz) { padding-top: 12px; }
+  .quiz .head { margin-bottom: 8px; }
+  .quiz .bar { margin-bottom: 10px; }
+  .quiz .card { padding: 12px 16px 16px; }
+  .quiz h2 { font-size: 26px; }
+  .about { margin-bottom: 8px; }
+  .quiz .stack { gap: 8px; }
+  .answer { padding: 6px 12px; line-height: 1.4; }
+}
+
+/* Finished, or nothing to study */
+.quiz-end h2 { font-size: 24px; font-weight: 800; }
+.quiz-end .soft { margin-top: 4px; }
+.quiz-end .stack, .quiz-end > .btn { margin-top: 24px; }
+.medal { display: grid; place-items: center; width: 96px; height: 96px; margin: 0 auto 16px; border-radius: 50%; background: var(--green); color: #fff; box-shadow: var(--clay-lg); }
+.medal svg { width: 48px; height: 48px; }
