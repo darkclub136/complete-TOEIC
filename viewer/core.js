@@ -35,7 +35,7 @@ let data = load(DATA_KEY);
 if (!isData(data)) data = null;
 
 // Saved progress, keyed by word. learn: right answers in a row, MASTER of them = known.
-// wrong: words to practise again. list: vocabulary list used in the grammar prompts, 0 = all.
+// wrong: answered wrong and not learned since. list: vocabulary list used in the grammar prompts, 0 = all.
 const MASTER = 3, KEY = "toeic-progress", MAPS = ["seen", "learn", "wrong", "marked"];
 // No prototype: "constructor" is a word like any other
 const empty = () => ({ ...Object.fromEntries(MAPS.map(k => [k, Object.create(null)])), list: 0 });
@@ -52,12 +52,13 @@ const saveProgress = change => {
 };
 addEventListener("storage", e => { if (e.key === KEY) progress = toProgress(load(KEY)); }); // changed in another tab
 const isKnown = word => (progress.learn[word] ?? 0) >= MASTER;
-const isWrong = word => !!progress.wrong[word];
+const isWrong = word => !!progress.wrong[word] && !isKnown(word);
 const isMarked = word => !!progress.marked[word];
-// Learn moves the streak; the wrong list belongs to Review, as in gplx
 const recordAnswer = (word, right) => saveProgress(p => {
   p.seen[word] = 1;
   p.learn[word] = right ? (p.learn[word] ?? 0) + 1 : 0;
+  if (!right) p.wrong[word] = 1;
+  else if (p.learn[word] >= MASTER) delete p.wrong[word];
 });
 
 // Pages: pages.name = { open(...args), html(), key(event), nav }; all but html are optional. nav: the menu item to light up, if not its own.
@@ -106,6 +107,16 @@ actions.mark = b => {
   saveProgress(p => { if (p.marked[word]) delete p.marked[word]; else p.marked[word] = 1; });
   b.setAttribute("aria-pressed", isMarked(word));
 };
+// A word with all there is to know about it, in Search and Review
+const wordHtml = w => `<li class="card browse-word">
+  <div class="browse-title">
+    <div class="grow"><h2 lang="en">${esc(w.word)}</h2>
+      <p class="soft"><span class="ipa">${esc(w.ipa)}</span> · ${esc(typeName(w.type))}</p></div>
+    ${sayHtml(w.word)}${markHtml(w.word)}
+  </div>
+  <p class="browse-meaning" lang="vi">${esc(w.meaning_vi)}</p>
+  <p class="soft" lang="en">${esc(w.description_en)}</p>
+  <div class="browse-chips"><span class="chip gray">List ${esc(w.list)}</span>${isKnown(w.word) ? `<span class="chip green">${icon("check")}Learned</span>` : ""}</div></li>`;
 
 let voice;
 const findVoice = () => {

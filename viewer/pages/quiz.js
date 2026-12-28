@@ -1,11 +1,10 @@
-// Learn and Review (study): multiple-choice questions built from the vocabulary.
+// The quiz in Learn: multiple-choice questions built from the vocabulary.
 {
 // ---- How words are asked: change this part to change the way of studying. It draws nothing.
 const POOL = 30;              // words going round at one time in Learn
 const COMES_BACK = [2, 4, 7]; // questions until a word returns, by right answers in a row
 
 const inList = id => allWords().filter(w => String(w.list) === id);
-const setOf = id => id === "wrong" ? allWords().filter(w => isWrong(w.word)) : id === "marked" ? allWords().filter(w => isMarked(w.word)) : inList(id);
 
 const text = w => plain(w.meaning_vi).replace(/y/g, "i"); // "lý do" is also written "lí do"
 const meanings = w => text(w).replace(/\(.*?\)/g, " ").split(/[,;/]/).map(m => ` ${m.replace(/[^\p{L}\d]+/gu, " ").trim()} `).filter(m => m.trim());
@@ -43,24 +42,15 @@ const nextQueue = ([word, ...rest], words) => {
   return rest;
 };
 
-// Review leaves the streak alone, as gplx does: only Learn decides what is known
-const recordStudy = (word, right) => saveProgress(p => { if (right) delete p.wrong[word]; else p.wrong[word] = 1; });
-
 // ---- The open session, null = show the picker. q is the question on screen.
 let session;
 const ask = () => { session.q = session.queue.length ? makeQuestion(session.queue[0]) : null; };
-const startLearn = words => { session = { words, queue: firstQueue(words), record: recordAnswer }; ask(); };
-const show = at => {
-  session.at = at;
-  if (!session.words.length) return;
-  session.q = session.questions[at] ??= makeQuestion(session.words[at]);
-  saveProgress(p => { p.seen[session.q.word.word] = 1; });
-};
+const startLearn = words => { session = { words, queue: firstQueue(words) }; ask(); };
 const answer = i => {
   const { q } = session;
   if (q.picked !== undefined || i >= q.answers.length) return;
   q.picked = i;
-  session.record(q.word.word, isRight(q));
+  recordAnswer(q.word.word, isRight(q));
   draw();
   $("quiz-note").scrollIntoView({ block: "nearest" });
 };
@@ -68,7 +58,6 @@ const turn = () => { draw(); scrollTo({ top: 0 }); };
 
 actions.quizPick = b => answer(+b.dataset.i);
 actions.quizNext = () => { session.queue = nextQueue(session.queue, session.words); ask(); turn(); };
-actions.quizGo = b => { show(session.at + +b.dataset.step); turn(); };
 actions.quizAgain = () => {
   if (!confirm("Start this list again? Its learned words will be reset.")) return;
   saveProgress(p => { for (const w of session.words) delete p.learn[w.word]; });
@@ -141,43 +130,10 @@ const learnHtml = () => {
     <div class="dock">${q.picked === undefined ? skipHtml : `<button class="btn primary" data-do="quizNext" ${NEXT}>Next${icon("right")}</button>`}</div></div>`;
 };
 
-const studyRow = (id, badge, title, sub, n) => `<a class="card row" href="#/study/${esc(id)}">${badge}
-  <span class="grow"><strong class="display">${title}</strong>${sub && `<span class="soft cut">${esc(sub)}</span>`}</span><span class="chip gray">${count(n, "word")}</span></a>`;
-const studyPicker = () => {
-  const wrong = setOf("wrong").length, marked = setOf("marked").length;
-  return headHtml("home", "Review by list") + `<div class="stack">
-    ${wrong ? studyRow("wrong", `<span class="badge red">${icon("warning")}</span>`, "Mistakes", "", wrong) : ""}
-    ${marked ? studyRow("marked", `<span class="badge amber">${icon("mark")}</span>`, "Saved words", "", marked) : ""}
-    ${data.vocab.lists.map(({ list, words }) => studyRow(list, `<span class="badge">${esc(list)}</span>`, `List ${esc(list)}`, words.slice(0, 5).map(w => w.word).join(", "), words.length)).join("")}</div>`;
-};
-
-const studyHtml = () => {
-  const { id, q, at, words: { length } } = session;
-  const title = { wrong: "Mistakes", marked: "Saved words" }[id] ?? `List ${id}`;
-  if (!q) return headHtml("study", title) + `<div class="card empty quiz-end"><h2>No words yet</h2>
-    <a class="btn primary" href="#/home">Back to home</a></div>`;
-  const done = q.picked !== undefined;
-  // Going on needs an answer: "Don't know" is one press too, and puts the word on the wrong list
-  return `<div class="quiz has-dock">${headHtml("study", title, `Word ${at + 1}/${length}${id === "wrong" || id === "marked" ? ` · List ${q.word.list}` : ""}`)}${barHtml(at + 1, length)}
-    <div class="card big">${cardHtml(q)}</div>
-    <div class="dock">${at ? `<button class="btn ghost back" data-do="quizGo" data-step="-1" aria-label="Previous word">${icon("left")}${done ? "Back" : ""}</button>` : ""}
-    ${!done ? skipHtml : at < length - 1 ? `<button class="btn primary" data-do="quizGo" data-step="1" ${NEXT}>Next${icon("right")}</button>`
-      : `<a class="btn primary" href="#/home" ${NEXT}>${icon("check")}Finish</a>`}</div></div>`;
-};
-
 pages.learn = {
   open(id) { const words = inList(id); session = null; if (words.length) startLearn(words); },
   html: () => session ? learnHtml() : learnPicker("learn"),
   picker: learnPicker,
-  key,
-};
-pages.study = {
-  open(id) {
-    const words = setOf(id);
-    session = words.length || id === "wrong" || id === "marked" ? { id, words, questions: [], record: recordStudy } : null;
-    if (session) show(0);
-  },
-  html: () => session ? studyHtml() : studyPicker(),
   key,
 };
 }

@@ -27,15 +27,6 @@
     for (const w of allWords()) if (FILTERS[filter][1](w.word)) ranks[rank(w)].push(w);
     return ranks.slice(0, 5).flat();
   };
-  const wordHtml = w => `<li class="card browse-word">
-    <div class="browse-title">
-      <div class="grow"><h2 lang="en">${esc(w.word)}</h2>
-        <p class="soft"><span class="ipa">${esc(w.ipa)}</span> · ${esc(typeName(w.type))}</p></div>
-      ${sayHtml(w.word)}${markHtml(w.word)}
-    </div>
-    <p class="browse-meaning" lang="vi">${esc(w.meaning_vi)}</p>
-    <p class="soft" lang="en">${esc(w.description_en)}</p>
-    <div class="browse-chips"><span class="chip gray">List ${esc(w.list)}</span>${isKnown(w.word) ? `<span class="chip green">${icon("check")}Learned</span>` : ""}</div></li>`;
   const resultsHtml = found => found.length
     ? `<ul class="stack">${found.slice(0, limit).map(wordHtml).join("")}</ul>
       ${found.length > limit ? `<button class="btn ghost wide" data-do="browseMore">Show more (${(found.length - limit).toLocaleString("en-US")})</button>` : ""}`
